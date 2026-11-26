@@ -29,6 +29,7 @@ const ALLOWED_VIDEO_MIME = {
 };
 
 const MAX_IMAGES_PER_PROPERTY = 10;
+const MAX_VIDEOS_PER_PROPERTY = 2;
 
 const propertyInputSchema = z.object({
   id: z.string().trim().min(1).optional(),
@@ -52,7 +53,10 @@ const propertyInputSchema = z.object({
     .array(z.string().trim().min(1))
     .max(MAX_IMAGES_PER_PROPERTY, `Maximum ${MAX_IMAGES_PER_PROPERTY} images allowed per property`)
     .optional(),
-  video: z.string().trim().optional(),
+  videos: z
+    .array(z.string().trim().min(1))
+    .max(MAX_VIDEOS_PER_PROPERTY, `Maximum ${MAX_VIDEOS_PER_PROPERTY} videos allowed per property`)
+    .optional(),
   facing: z.string().trim().max(50).optional(),
   floor: z.string().trim().max(50).optional(),
   listingType: z.enum(["buy", "rent"]).optional(),
@@ -405,6 +409,7 @@ module.exports = {
   ALLOWED_IMAGE_MIME,
   ALLOWED_VIDEO_MIME,
   MAX_IMAGES_PER_PROPERTY,
+  MAX_VIDEOS_PER_PROPERTY,
   login,
   refresh,
   logout,
