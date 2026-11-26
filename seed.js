@@ -52,13 +52,13 @@ async function seed() {
   await connectDB();
 
   const cities = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../src/mocks/cities.json"), "utf8")
+    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/cities.json"), "utf8")
   );
   const localities = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../src/mocks/localities.json"), "utf8")
+    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/localities.json"), "utf8")
   );
   const properties = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../src/mocks/properties.json"), "utf8")
+    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/properties.json"), "utf8")
   );
 
   await State.deleteMany({});
