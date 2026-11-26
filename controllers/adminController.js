@@ -10,7 +10,8 @@ const {
   REFRESH_COOKIE_NAME,
 } = require("../middleware/auth");
 const { compressImage } = require("../utils/imageCompressor");
-const { uploadPropertyImage } = require("../utils/storage");
+const { compressVideo } = require("../utils/videoCompressor");
+const { uploadPropertyMedia } = require("../utils/storage");
 
 const ALLOWED_IMAGE_MIME = {
   "image/jpeg": ".jpg",
@@ -18,6 +19,16 @@ const ALLOWED_IMAGE_MIME = {
   "image/webp": ".webp",
   "image/avif": ".avif",
 };
+
+const ALLOWED_VIDEO_MIME = {
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "video/x-msvideo": ".avi",
+  "video/x-matroska": ".mkv",
+};
+
+const MAX_IMAGES_PER_PROPERTY = 10;
 
 const propertyInputSchema = z.object({
   id: z.string().trim().min(1).optional(),
@@ -37,7 +48,11 @@ const propertyInputSchema = z.object({
   isFeatured: z.boolean().optional(),
   possessionStatus: z.string().trim().max(100).optional(),
   furnishingStatus: z.string().trim().max(100).optional(),
-  images: z.array(z.string().trim().min(1)).optional(),
+  images: z
+    .array(z.string().trim().min(1))
+    .max(MAX_IMAGES_PER_PROPERTY, `Maximum ${MAX_IMAGES_PER_PROPERTY} images allowed per property`)
+    .optional(),
+  video: z.string().trim().optional(),
   facing: z.string().trim().max(50).optional(),
   floor: z.string().trim().max(50).optional(),
   listingType: z.enum(["buy", "rent"]).optional(),
@@ -265,18 +280,78 @@ async function deleteProperty(req, res) {
   }
 }
 
+function calcSavedPercent(originalSize, compressedSize) {
+  if (!originalSize || originalSize <= 0) return 0;
+  return Math.max(0, Math.round(((originalSize - compressedSize) / originalSize) * 100));
+}
+
 async function uploadImage(req, res) {
   try {
     if (!req.file) {
       return res.status(400).json({ message: "No image file provided" });
     }
 
-    const { buffer, mimetype, ext } = await compressImage(req.file.buffer);
-    const url = await uploadPropertyImage({ buffer, mimetype, ext, req });
+    const { buffer, mimetype, ext, originalSize, compressedSize } = await compressImage(
+      req.file.buffer
+    );
+    const url = await uploadPropertyMedia({ buffer, mimetype, ext, req, kind: "image" });
 
-    res.json({ url });
+    res.json({
+      url,
+      originalSize,
+      compressedSize,
+      savedPercent: calcSavedPercent(originalSize, compressedSize),
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+}
+
+async function uploadImages(req, res) {
+  try {
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({ message: "No image files provided" });
+    }
+    if (files.length > MAX_IMAGES_PER_PROPERTY) {
+      return res
+        .status(400)
+        .json({ message: `Maximum ${MAX_IMAGES_PER_PROPERTY} images allowed` });
+    }
+
+    const urls = await Promise.all(
+      files.map(async (file) => {
+        const { buffer, mimetype, ext } = await compressImage(file.buffer);
+        return uploadPropertyMedia({ buffer, mimetype, ext, req, kind: "image" });
+      })
+    );
+
+    res.json({ urls });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+}
+
+async function uploadVideo(req, res) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No video file provided" });
+    }
+
+    const inputExt = ALLOWED_VIDEO_MIME[req.file.mimetype] || ".mp4";
+    const { buffer, mimetype, ext, duration, originalSize, compressedSize } =
+      await compressVideo(req.file.buffer, inputExt);
+    const url = await uploadPropertyMedia({ buffer, mimetype, ext, req, kind: "video" });
+
+    res.json({
+      url,
+      duration: Number(duration.toFixed(1)),
+      originalSize,
+      compressedSize,
+      savedPercent: calcSavedPercent(originalSize, compressedSize),
+    });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ message: err.message });
   }
 }
 
@@ -328,6 +403,8 @@ async function deletePropertyType(req, res) {
 
 module.exports = {
   ALLOWED_IMAGE_MIME,
+  ALLOWED_VIDEO_MIME,
+  MAX_IMAGES_PER_PROPERTY,
   login,
   refresh,
   logout,
@@ -336,6 +413,8 @@ module.exports = {
   updateProperty,
   deleteProperty,
   uploadImage,
+  uploadImages,
+  uploadVideo,
   createPropertyType,
   deletePropertyType,
 };

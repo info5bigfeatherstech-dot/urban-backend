@@ -37,6 +37,8 @@ async function compressImage(buffer, options = {}) {
     buffer: compressedBuffer,
     mimetype: "image/webp",
     ext: ".webp",
+    originalSize: buffer.length,
+    compressedSize: compressedBuffer.length,
   };
 }
 

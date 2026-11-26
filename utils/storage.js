@@ -51,16 +51,34 @@ function getR2Client() {
   return r2Client;
 }
 
-async function uploadToCloudinary(buffer, mimetype) {
+async function uploadToCloudinary(buffer, mimetype, kind = "image") {
+  const folder = kind === "video" ? "urbannest/videos" : "urbannest/properties";
+  const resourceType = kind === "video" ? "video" : "image";
+
+  if (kind === "video") {
+    return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder, resource_type: resourceType },
+        (err, result) => {
+          if (err) return reject(err);
+          resolve(result.secure_url);
+        }
+      );
+      stream.end(buffer);
+    });
+  }
+
   const base64 = `data:${mimetype};base64,${buffer.toString("base64")}`;
   const result = await cloudinary.uploader.upload(base64, {
-    folder: "urbannest/properties",
+    folder,
+    resource_type: resourceType,
   });
   return result.secure_url;
 }
 
-async function uploadToR2(buffer, mimetype, ext) {
-  const key = `properties/prop-${crypto.randomUUID()}${ext}`;
+async function uploadToR2(buffer, mimetype, ext, kind = "image") {
+  const prefix = kind === "video" ? "videos/vid" : "properties/prop";
+  const key = `${prefix}-${crypto.randomUUID()}${ext}`;
   const client = getR2Client();
   await client.send(
     new PutObjectCommand({
@@ -74,39 +92,40 @@ async function uploadToR2(buffer, mimetype, ext) {
   return `${baseUrl}/${key}`;
 }
 
-function uploadToLocal(buffer, ext, req) {
+function uploadToLocal(buffer, ext, req, kind = "image") {
   const uploadsDir = path.join(__dirname, "../uploads");
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }
-  const filename = `prop-${crypto.randomUUID()}${ext}`;
+  const prefix = kind === "video" ? "vid" : "prop";
+  const filename = `${prefix}-${crypto.randomUUID()}${ext}`;
   fs.writeFileSync(path.join(uploadsDir, filename), buffer);
   const baseUrl = `${req.protocol}://${req.get("host")}`;
   return `${baseUrl}/uploads/${filename}`;
 }
 
 /**
- * Routes compressed image uploads by environment:
+ * Routes compressed media uploads by environment:
  * - Production (NODE_ENV === "production"): Cloudflare R2 (falls back to Cloudinary or local if unconfigured)
  * - Development/Local: Cloudinary (falls back to local /uploads if unconfigured)
  */
-async function uploadPropertyImage({ buffer, mimetype, ext, req }) {
+async function uploadPropertyMedia({ buffer, mimetype, ext, req, kind = "image" }) {
   const isProd = process.env.NODE_ENV === "production";
 
   if (isProd) {
     if (isR2Configured()) {
-      return uploadToR2(buffer, mimetype, ext);
+      return uploadToR2(buffer, mimetype, ext, kind);
     }
     if (isCloudinaryConfigured()) {
-      return uploadToCloudinary(buffer, mimetype);
+      return uploadToCloudinary(buffer, mimetype, kind);
     }
-    return uploadToLocal(buffer, ext, req);
+    return uploadToLocal(buffer, ext, req, kind);
   }
 
   if (isCloudinaryConfigured()) {
-    return uploadToCloudinary(buffer, mimetype);
+    return uploadToCloudinary(buffer, mimetype, kind);
   }
-  return uploadToLocal(buffer, ext, req);
+  return uploadToLocal(buffer, ext, req, kind);
 }
 
 module.exports = {
@@ -115,5 +134,6 @@ module.exports = {
   uploadToCloudinary,
   uploadToR2,
   uploadToLocal,
-  uploadPropertyImage,
+  uploadPropertyMedia,
+  uploadPropertyImage: uploadPropertyMedia,
 };

@@ -20,6 +20,7 @@ const propertySchema = new mongoose.Schema(
     possessionStatus: { type: String, default: "Ready to Move" },
     furnishingStatus: { type: String, default: "Semi-Furnished" },
     images: [{ type: String }],
+    video: { type: String, default: "" },
     facing: { type: String, default: "North-East" },
     floor: { type: String, default: "3rd of 12 Floors" },
     listingType: { type: String, enum: ["buy", "rent"], default: "buy", index: true },
