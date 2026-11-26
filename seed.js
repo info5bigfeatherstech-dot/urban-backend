@@ -1,12 +1,7 @@
 require("dotenv").config();
-const fs = require("fs");
-const path = require("path");
 const bcrypt = require("bcryptjs");
 const { connectDB } = require("./config/db");
 const State = require("./models/State");
-const City = require("./models/City");
-const Locality = require("./models/Locality");
-const Property = require("./models/Property");
 const Admin = require("./models/Admin");
 
 const STATES_DATA = [
@@ -51,27 +46,8 @@ const STATES_DATA = [
 async function seed() {
   await connectDB();
 
-  const cities = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/cities.json"), "utf8")
-  );
-  const localities = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/localities.json"), "utf8")
-  );
-  const properties = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "../frontend/src/mocks/properties.json"), "utf8")
-  );
-
   await State.deleteMany({});
   await State.insertMany(STATES_DATA);
-
-  await City.deleteMany({});
-  await City.insertMany(cities);
-
-  await Locality.deleteMany({});
-  await Locality.insertMany(localities);
-
-  await Property.deleteMany({});
-  await Property.insertMany(properties);
 
   const adminEmail = (process.env.ADMIN_EMAIL || "admin@urbannest.in").toLowerCase().trim();
   const adminPassword = process.env.ADMIN_PASSWORD || "Admin@123456";
@@ -84,7 +60,7 @@ async function seed() {
   );
 
   console.log(
-    `Seeded ${STATES_DATA.length} states, ${cities.length} cities, ${localities.length} localities, ${properties.length} properties, and admin (${adminEmail}).`
+    `Seeded ${STATES_DATA.length} states and admin (${adminEmail}).`
   );
   process.exit(0);
 }
