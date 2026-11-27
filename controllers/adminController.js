@@ -47,6 +47,7 @@ const propertyInputSchema = z.object({
   posterName: z.string().trim().max(100).optional(),
   isVerified: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
+  isAvailable: z.boolean().optional(),
   possessionStatus: z.string().trim().max(100).optional(),
   furnishingStatus: z.string().trim().max(100).optional(),
   images: z
@@ -59,7 +60,7 @@ const propertyInputSchema = z.object({
     .optional(),
   facing: z.string().trim().max(50).optional(),
   floor: z.string().trim().max(50).optional(),
-  listingType: z.enum(["buy", "rent"]).optional(),
+  listingType: z.enum(["buy", "rent", "pg"]).optional(),
   rentDeposit: z.coerce.number().min(0).optional(),
 });
 

@@ -49,8 +49,12 @@ async function seed() {
   await State.deleteMany({});
   await State.insertMany(STATES_DATA);
 
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@urbannest.in").toLowerCase().trim();
-  const adminPassword = process.env.ADMIN_PASSWORD || "Admin@123456";
+  const rawEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!rawEmail || !adminPassword) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be set in backend/.env");
+  }
+  const adminEmail = rawEmail.toLowerCase().trim();
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
   await Admin.findOneAndUpdate(
