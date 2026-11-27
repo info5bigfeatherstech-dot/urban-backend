@@ -43,6 +43,8 @@ const propertyInputSchema = z.object({
   locality: z.string().trim().min(1).max(150),
   city: z.string().trim().max(100).optional(),
   state: z.string().trim().min(1).max(100),
+  fullAddress: z.string().trim().max(500).optional(),
+  pincode: z.string().trim().max(20).optional(),
   propertyType: z.string().trim().min(1).max(100).optional(),
   postedBy: z.string().trim().max(50).optional(),
   posterName: z.string().trim().max(100).optional(),

@@ -13,6 +13,8 @@ const propertySchema = new mongoose.Schema(
     locality: { type: String, required: true, trim: true },
     city: { type: String, default: "", trim: true },
     state: { type: String, required: true, trim: true, index: true },
+    fullAddress: { type: String, default: "", trim: true },
+    pincode: { type: String, default: "", trim: true },
     propertyType: { type: String, default: "Apartment / Flat" },
     postedBy: { type: String, default: "Owner" },
     posterName: { type: String, default: "UrbanNest Verified" },
