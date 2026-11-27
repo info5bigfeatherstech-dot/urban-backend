@@ -50,6 +50,18 @@ const propertyInputSchema = z.object({
   isAvailable: z.boolean().optional(),
   possessionStatus: z.string().trim().max(100).optional(),
   furnishingStatus: z.string().trim().max(100).optional(),
+  parking: z.string().trim().max(100).optional(),
+  balconies: z.coerce.number().int().min(0).max(20).optional(),
+  propertyAge: z.string().trim().max(100).optional(),
+  ownershipType: z.string().trim().max(100).optional(),
+  reraId: z.string().trim().max(100).optional(),
+  amenities: z.array(z.string().trim().min(1)).optional(),
+  preferredTenants: z.string().trim().max(100).optional(),
+  pgSharingType: z.string().trim().max(100).optional(),
+  foodIncluded: z.boolean().optional(),
+  petFriendly: z.boolean().optional(),
+  nonVegAllowed: z.boolean().optional(),
+  noticePeriod: z.string().trim().max(100).optional(),
   images: z
     .array(z.string().trim().min(1))
     .max(MAX_IMAGES_PER_PROPERTY, `Maximum ${MAX_IMAGES_PER_PROPERTY} images allowed per property`)

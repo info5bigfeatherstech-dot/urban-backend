@@ -19,6 +19,8 @@ function buildPropertyQuery(queryParams) {
     q,
     localities,
     filters,
+    furnishing,
+    parking,
   } = queryParams;
 
   const filter = {};
@@ -110,6 +112,14 @@ function buildPropertyQuery(queryParams) {
     if (quickList.includes("owner properties")) {
       filter.postedBy = /Owner/i;
     }
+  }
+
+  if (furnishing && furnishing !== "all") {
+    filter.furnishingStatus = new RegExp(`^${escapeRegex(String(furnishing).trim())}$`, "i");
+  }
+
+  if (parking && parking !== "all") {
+    filter.parking = new RegExp(escapeRegex(String(parking).trim()), "i");
   }
 
   if (q) {
