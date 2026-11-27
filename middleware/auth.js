@@ -13,21 +13,29 @@ function requireAdmin(req, res, next) {
   const token = cookieToken || bearerToken;
 
   if (!token) {
-    return res.status(401).json({ message: "Unauthorized: Missing access token" });
+    return res
+      .status(401)
+      .json({ message: "Unauthorized: Missing access token" });
   }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     if (decoded.type && decoded.type !== "access") {
-      return res.status(401).json({ message: "Unauthorized: Invalid token type" });
+      return res
+        .status(401)
+        .json({ message: "Unauthorized: Invalid token type" });
     }
     if (decoded.role !== "admin") {
-      return res.status(403).json({ message: "Forbidden: Admin access required" });
+      return res
+        .status(403)
+        .json({ message: "Forbidden: Admin access required" });
     }
     req.admin = decoded;
     next();
   } catch {
-    return res.status(401).json({ message: "Unauthorized: Invalid or expired access token" });
+    return res
+      .status(401)
+      .json({ message: "Unauthorized: Invalid or expired access token" });
   }
 }
 
