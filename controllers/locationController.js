@@ -103,13 +103,17 @@ async function getLocalities(req, res) {
 async function getPropertyTypes(_req, res) {
   try {
     let types = await PropertyType.find().sort({ createdAt: 1 }).lean();
-    if (types.length === 0) {
-      const seedDocs = PropertyType.DEFAULT_PROPERTY_TYPES.map((name) => ({
-        name,
-        slug: PropertyType.toSlug(name),
-        isDefault: true,
-      }));
-      await PropertyType.insertMany(seedDocs);
+    const existingSlugs = new Set(types.map((t) => t.slug));
+    const missingDocs = PropertyType.DEFAULT_PROPERTY_TYPES.filter(
+      (name) => !existingSlugs.has(PropertyType.toSlug(name))
+    ).map((name) => ({
+      name,
+      slug: PropertyType.toSlug(name),
+      isDefault: true,
+    }));
+
+    if (missingDocs.length > 0) {
+      await PropertyType.insertMany(missingDocs, { ordered: false }).catch(() => {});
       types = await PropertyType.find().sort({ createdAt: 1 }).lean();
     }
     const normalized = types.map((t) => ({

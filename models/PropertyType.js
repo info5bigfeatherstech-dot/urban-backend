@@ -7,9 +7,17 @@ const DEFAULT_PROPERTY_TYPES = [
   "Villa",
   "House",
   "Penthouse",
+  "Duplex",
+  "1 RK",
   "Studio Apartment",
   "Serviced Apartment",
+  "PG / Co-living",
+  "Hostel / Shared Room",
   "Plot / Land",
+  "Farmhouse",
+  "Commercial Space",
+  "Office Space",
+  "Shop / Showroom",
 ];
 
 const toSlug = (name) =>
